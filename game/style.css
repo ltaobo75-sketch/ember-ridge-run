@@ -1,0 +1,124 @@
+/* Ember Ridge Run — lit instruments on smoked glass. No web fonts: the game
+   must play with zero network requests, so everything is system type. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #1a120c; }
+body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #ffe9b0; }
+#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.hud-cluster { position: absolute; display: flex; gap: 10px; align-items: flex-start; }
+.hud-left { top: 14px; left: 14px; }
+.hud-top-center { top: 14px; left: 50%; transform: translateX(-50%); }
+.hud-right { top: 14px; right: 14px; flex-direction: column; align-items: flex-end; gap: 6px; }
+.hud-gauge {
+  background: rgba(12, 14, 18, 0.62);
+  border: 1px solid rgba(255, 210, 140, 0.45);
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 92px;
+  box-shadow: 0 0 12px rgba(255, 170, 80, 0.25), inset 0 0 18px rgba(255, 170, 80, 0.08);
+  text-align: center;
+}
+.hud-label { display: block; font-size: 10px; letter-spacing: 0.18em; color: #d8a860; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.hud-value {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffd28c;
+  text-shadow: 0 0 10px rgba(255, 190, 90, 0.85);
+  line-height: 1.1;
+}
+#hud-horizon {
+  width: 76px; height: 76px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 210, 140, 0.55);
+  background: rgba(12, 14, 18, 0.62);
+  box-shadow: 0 0 12px rgba(255, 170, 80, 0.25);
+}
+#hud-compass { border-radius: 6px; border: 1px solid rgba(255, 210, 140, 0.45); }
+.hud-bar {
+  width: 190px; text-align: right;
+  background: rgba(12, 14, 18, 0.62);
+  border: 1px solid rgba(255, 210, 140, 0.45);
+  border-radius: 6px; padding: 6px 10px;
+  box-shadow: 0 0 12px rgba(255, 170, 80, 0.25);
+}
+.hud-bar .hud-label { margin-bottom: 3px; }
+.hud-bar-track {
+  height: 10px; border-radius: 5px;
+  background: rgba(12, 14, 18, 0.7);
+  border: 1px solid rgba(255, 210, 140, 0.4);
+  overflow: hidden;
+}
+.hud-bar-fill { height: 100%; transition: width 0.15s linear; }
+.hud-bar-fill.fuel { background: linear-gradient(90deg, #e8912d, #ffd28c); width: 100%; }
+.hud-bar-fill.fuel.low { background: linear-gradient(90deg, #c22a1a, #ff5a2a); }
+.hud-bar-fill.thr { background: linear-gradient(90deg, #2e7f7a, #7fd4c9); width: 0%; }
+#hud-toast {
+  position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
+  font-size: 26px; font-weight: 700; letter-spacing: 0.08em;
+  color: #ffe9b0; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 180, 80, 0.7);
+  opacity: 0; transition: opacity 0.25s;
+  white-space: nowrap;
+}
+#hud-toast.show { opacity: 1; }
+#hud-hint {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  font-size: 13px; letter-spacing: 0.04em; color: rgba(255, 233, 176, 0.85);
+  background: rgba(12, 14, 18, 0.55); border-radius: 6px; padding: 6px 12px;
+  border: 1px solid rgba(255, 210, 140, 0.3);
+  transition: opacity 1s; white-space: nowrap;
+}
+#hud-hint.faded { opacity: 0.25; }
+
+/* ---------- Overlays ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 8vh;
+  background: radial-gradient(ellipse at center, rgba(10, 8, 6, 0.25) 0%, rgba(10, 8, 6, 0.55) 100%);
+}
+.overlay.hidden { display: none; }
+.panel {
+  width: min(560px, 92vw);
+  text-align: center;
+  background: rgba(14, 12, 10, 0.78);
+  border: 1px solid rgba(255, 190, 100, 0.5);
+  border-radius: 14px;
+  padding: 30px 34px 26px;
+  box-shadow: 0 0 40px rgba(255, 150, 60, 0.25), inset 0 0 30px rgba(255, 170, 80, 0.06);
+  backdrop-filter: blur(2px);
+}
+.eyebrow { font-size: 12px; letter-spacing: 0.42em; color: #d8a860; margin-bottom: 10px; }
+.panel h1 {
+  font-size: 46px; letter-spacing: 0.06em; line-height: 1;
+  color: #ffd28c; text-shadow: 0 0 24px rgba(255, 170, 60, 0.65);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.panel h2 {
+  font-size: 30px; letter-spacing: 0.05em; line-height: 1.15;
+  color: #ffd28c; text-shadow: 0 0 20px rgba(255, 170, 60, 0.6);
+  font-family: Georgia, "Times New Roman", serif; margin-bottom: 12px;
+}
+.subtitle { margin-top: 10px; font-size: 16px; color: #f2e6c9; }
+.mission-name { margin-top: 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.28em; color: #ff9a2a; }
+.mission-blurb { margin-top: 6px; font-size: 14px; color: #e8d9b8; }
+.mission-buttons { display: flex; gap: 8px; margin-top: 18px; }
+.mission-buttons button, .primary {
+  font-family: inherit; cursor: pointer; color: #ffe9b0;
+  background: rgba(255, 160, 60, 0.14);
+  border: 1px solid rgba(255, 200, 120, 0.55);
+  border-radius: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600;
+}
+.mission-buttons button { flex: 1; }
+.mission-buttons button:hover, .primary:hover { background: rgba(255, 160, 60, 0.32); }
+.primary {
+  display: block; width: 100%; margin-top: 16px; padding: 13px;
+  font-size: 16px; letter-spacing: 0.12em;
+  background: rgba(255, 150, 50, 0.28);
+}
+.controls { margin-top: 14px; font-size: 12px; color: rgba(255, 233, 176, 0.65); }
+#end-detail { font-size: 15px; color: #f2e6c9; margin-bottom: 10px; }
+#end-stats { font-size: 13px; letter-spacing: 0.08em; color: #d8a860; margin-bottom: 6px; }

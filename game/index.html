@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Ridge Run — a golden-hour bush flight</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- Flight instruments: altitude, speed, heading, horizon, fuel, throttle -->
+<div id="hud" aria-hidden="true">
+  <div class="hud-cluster hud-left">
+    <div class="hud-gauge"><span class="hud-label">ALT&nbsp;FT</span><span class="hud-value" id="hud-alt">0</span></div>
+    <div class="hud-gauge"><span class="hud-label">SPD&nbsp;KT</span><span class="hud-value" id="hud-spd">0</span></div>
+    <div class="hud-gauge"><span class="hud-label">HDG</span><span class="hud-value" id="hud-hdg">090</span></div>
+    <canvas id="hud-horizon" width="120" height="120"></canvas>
+  </div>
+  <div class="hud-cluster hud-top-center">
+    <canvas id="hud-compass" width="340" height="34"></canvas>
+  </div>
+  <div class="hud-cluster hud-right">
+    <div class="hud-gauge"><span class="hud-label">SCORE</span><span class="hud-value" id="hud-score">0</span></div>
+    <div class="hud-gauge"><span class="hud-label">RINGS</span><span class="hud-value" id="hud-rings">0 / 8</span></div>
+    <div class="hud-gauge"><span class="hud-label">TIME</span><span class="hud-value" id="hud-time">00:00</span></div>
+    <div class="hud-bar"><span class="hud-label" id="hud-fuel-text">FUEL 100%</span><div class="hud-bar-track"><div class="hud-bar-fill fuel" id="hud-fuel-fill"></div></div></div>
+    <div class="hud-bar"><span class="hud-label">THROTTLE</span><div class="hud-bar-track"><div class="hud-bar-fill thr" id="hud-thr-fill"></div></div></div>
+  </div>
+  <div id="hud-toast"></div>
+  <div id="hud-hint">W/S or &#8593;/&#8595; pitch &nbsp;&middot;&nbsp; A/D or &#8592;/&#8594; bank &nbsp;&middot;&nbsp; Shift/Ctrl throttle &nbsp;&middot;&nbsp; mouse steers &nbsp;&middot;&nbsp; G gear &nbsp;&middot;&nbsp; C camera &nbsp;&middot;&nbsp; M sound &nbsp;&middot;&nbsp; R restart</div>
+</div>
+
+<!-- Title screen -->
+<div id="title-screen" class="overlay">
+  <div class="panel">
+    <div class="eyebrow">A GOLDEN-HOUR BUSH FLIGHT</div>
+    <h1>EMBER RIDGE RUN</h1>
+    <div class="subtitle">Fly the Kestrel-9 through the canyon at sunset.</div>
+    <div class="mission-name" id="title-mission">RING RUN</div>
+    <p class="mission-blurb" id="title-blurb">Thread all 8 canyon rings, then bring her home.</p>
+    <div class="mission-buttons">
+      <button data-mission="rings">1 &middot; RING RUN</button>
+      <button data-mission="landing">2 &middot; BUSH LANDING</button>
+      <button data-mission="free">3 &middot; FREE FLIGHT</button>
+    </div>
+    <button class="primary" id="title-start">TAKE OFF &mdash; ENTER</button>
+    <p class="controls">W/S pitch &middot; A/D bank &middot; Shift/Ctrl throttle &middot; mouse steers &middot; G gear &middot; C camera &middot; R restart</p>
+  </div>
+</div>
+
+<!-- End screen -->
+<div id="end-screen" class="overlay hidden">
+  <div class="panel">
+    <h2 id="end-headline">DOWN IN THE VALLEY</h2>
+    <p id="end-detail"></p>
+    <p id="end-stats"></p>
+    <button class="primary" id="end-restart">FLY AGAIN &mdash; ENTER</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
