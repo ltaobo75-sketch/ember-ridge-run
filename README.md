@@ -1,5 +1,9 @@
 # Ember Ridge Run
 
+[![make.fun · best-flight-game-20261126-0057](https://make.fun/badge/best-flight-game-20261126-0057.svg)](https://make.fun/bounty/best-flight-game-20261126-0057?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
+[![rank](https://make.fun/badge/best-flight-game-20261126-0057/ltaobo75-sketch/ember-ridge-run/rank.svg)](https://make.fun/bounty/best-flight-game-20261126-0057/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
+[![reward](https://make.fun/badge/best-flight-game-20261126-0057/ltaobo75-sketch/ember-ridge-run/reward.svg)](https://make.fun/bounty/best-flight-game-20261126-0057?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261126-0057)
+
 A golden-hour bush flight game. Fly the Kestrel-9 through a canyon at
 sunset: thread 8 glowing rings, or bring her down soft on Ember Strip.
 
@@ -47,4 +51,4 @@ land|vista` always renders the same frame.
 `screenshots/` to `/output` and writes `dossier.json` with the vendored
 `vendor/makefun-game.ts` library.
 
-MIT licensed. Built for the make.fun "Make the best flight game" bounty.
+MIT licensed. Built for the [make.fun "Make the best flight game" bounty](https://make.fun/bounty/best-flight-game-20261126-0057).
